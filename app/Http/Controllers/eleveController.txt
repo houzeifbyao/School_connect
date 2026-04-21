@@ -1,0 +1,73 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Eleve;
+use Illuminate\Http\Request;
+
+class eleveController extends Controller
+{
+    public function AjoutEleveAdmin(){
+        return view('eleves.ajoutEleve');
+    }
+
+    public function ListeEleveAdmin(){
+        $eleve = Eleve::where('etatEleve', 1)->get();
+        return view('eleves.listeEleve',['eleve'=>$eleve]);
+    }
+
+    public function supprimer($id)
+    {
+
+        $eleve = Eleve::findOrFail($id);
+        $eleve->etatEleve=0;
+        $eleve->save();
+        return redirect()->route('listeEleveAd')->with('success', 'l"Eleve a été supprimé avec succès.');
+    }
+
+    public function store(Request $request)
+    {
+        $eleve = new Eleve;
+        $eleve->nom = $request->input('nom');
+        $eleve->prenom = $request->input('prenom');
+        $eleve->sexe = $request->input('sexe');
+        $eleve->lieuNais = $request->input('lieuNais');
+        $eleve->dateNais = $request->input('dateNais');
+        $eleve->classe = $request->input('classe');
+        $eleve->numParent = $request->input('numParent');
+        $eleve->etatEleve = 1;
+        $eleve->save();
+
+        // Récupérer la liste complète des produits après l'enregistrement
+        $eleve = Eleve::where('etatEleve', 1)->get();
+
+        return redirect()->route('ajoutEleveAd',)->with('success', 'l"Elève a été ajouter avec succès');
+
+    }
+
+    public function edit($id)
+    {
+        $eleve = Eleve::findOrFail($id);
+        return view('eleves.mdfeleve', ['eleve' => $eleve]);
+    }
+
+    public function update(Request $request, $id)
+    {
+        $eleve= Eleve::findOrFail($id);
+        $eleve->nom = $request->input('nom');
+        $eleve->prenom = $request->input('prenom');
+        $eleve->sexe = $request->input('sexe');
+        $eleve->lieuNais = $request->input('lieuNais');
+        $eleve->dateNais = $request->input('dateNais');
+        $eleve->classe = $request->input('classe');
+        $eleve->numParent = $request->input('numParent');
+        $eleve->etatEleve = 1;
+        $eleve->save();
+
+        return redirect()->route('listeEleveAd')->with('success', 'Eleve modifier avec succès');;
+    }
+
+
+
+
+}
